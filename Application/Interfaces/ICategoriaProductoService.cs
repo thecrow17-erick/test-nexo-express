@@ -1,8 +1,10 @@
+using Application.DTOs;
+
 namespace Application.Interfaces;
 
 public interface ICategoriaProductoService
 {
-    Task AsignarCategoriaAsync(
+    Task<AsignarCategoriaResult> AsignarCategoriaAsync(
         int idProducto,
         int idCategoria,
         CancellationToken cancellationToken = default);

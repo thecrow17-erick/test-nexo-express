@@ -1,3 +1,4 @@
+using Application.DTOs;
 using Application.Interfaces;
 using Domain.Entities;
 using Domain.Exceptions;
@@ -14,7 +15,7 @@ public class CategoriaProductoService : ICategoriaProductoService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task AsignarCategoriaAsync(
+    public async Task<AsignarCategoriaResult> AsignarCategoriaAsync(
         int idProducto,
         int idCategoria,
         CancellationToken cancellationToken = default)
@@ -63,5 +64,18 @@ public class CategoriaProductoService : ICategoriaProductoService
 
         await _unitOfWork.ProductosCategorias.AddAsync(asignacion, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var totalCategorias = await _unitOfWork.ProductosCategorias.CountByProductoIdAsync(
+            idProducto,
+            cancellationToken);
+
+        return new AsignarCategoriaResult(
+            asignacion.IdDetalle,
+            producto.IdProducto,
+            producto.Nombre,
+            categoria.IdCategoria,
+            categoria.Descripcion,
+            asignacion.FechaCreacion,
+            totalCategorias);
     }
 }

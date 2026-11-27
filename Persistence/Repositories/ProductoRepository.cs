@@ -21,6 +21,20 @@ public class ProductoRepository : GenericRepository<ExpProducto>, IProductoRepos
             .FirstOrDefaultAsync(p => p.IdProducto == idProducto, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ExpProducto>> GetCatalogoCompletoAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await Context.ExpProductos
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(p => p.TipoProducto)
+            .Include(p => p.ErpProducto)
+            .Include(p => p.CodigosBarras)
+            .Include(p => p.ProductosCategorias)
+            .OrderBy(p => p.IdProducto)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> ExistsErpUniqueCodigoAsync(
         string uniqueCodigo,
         CancellationToken cancellationToken = default)
