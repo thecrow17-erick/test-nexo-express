@@ -11,6 +11,40 @@
       - "1433:1433"
     volumes:
       - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  sqlserver-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_init
+    depends_on:
+      sqlserver-db:
+        condition: service_healthy
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Password123!
+      MSSQL_DATABASE: PosExpressDb
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        /opt/mssql-tools18/bin/sqlcmd -S sqlserver-db -U sa -P "$$MSSQL_SA_PASSWORD" -C -b
+        -Q "IF DB_ID(N'$$MSSQL_DATABASE') IS NULL
+        BEGIN
+          CREATE DATABASE [$$MSSQL_DATABASE];
+          PRINT 'Base de datos $$MSSQL_DATABASE creada correctamente.';
+        END
+        ELSE
+        BEGIN
+          PRINT 'La base de datos $$MSSQL_DATABASE ya existe.';
+        END"
+    restart: "no"
 
 volumes:
   sqlserver_data:
