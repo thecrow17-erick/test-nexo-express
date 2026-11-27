@@ -1,3 +1,68 @@
+# PosExpress — Guía de ejecución
+
+Sistema de consola interactiva (`.NET 9`, EF Core, SQL Server y `Spectre.Console`) con esquemas `express` y `erp` y soporte dinámico para estrategias de negocio **Base** y **GanaMax**.
+
+## Requisitos previos
+
+- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- Docker y Docker Compose
+
+---
+
+## 1. Levantar la base de datos (Docker Compose)
+
+Desde la raíz del proyecto, inicia el contenedor de SQL Server definido en `compose.yaml` (`localhost,1433`):
+
+```bash
+docker compose up -d
+```
+
+Verificar que el contenedor `sqlserver_service` esté activo:
+
+```bash
+docker compose ps
+```
+
+Para detener el contenedor cuando termines:
+
+```bash
+docker compose down
+```
+
+> Si necesitas reiniciar la base de datos completamente desde cero (borrando el volumen), usa `docker compose down -v`.
+
+---
+
+## 2. Aplicar migraciones y ejecutar los Seeders
+
+Con SQL Server en ejecución, corre el seeder para crear la base de datos `PosExpressDb` (esquemas `express` y `erp` con sus 7 tablas) e insertar los datos iniciales de prueba (operación idempotente):
+
+```bash
+dotnet run --project PosExpress -- --seed
+```
+
+---
+
+## 3. Ejecutar la aplicación
+
+### Consola interactiva (menú principal)
+
+```bash
+dotnet run --project PosExpress
+```
+
+Desde el menú podrás ejecutar las 4 transacciones del negocio, alternar entre **Base** y **GanaMax**, consultar inventario e historial de ventas, o lanzar los escenarios de demostración.
+
+### Demostración automatizada (Base + GanaMax)
+
+```bash
+dotnet run --project PosExpress -- --demo
+```
+
+---
+
+---
+
 # Test: Cuestionario
 
 ### 1. ¿Qué significa “VOID” cuando se encuentra en una clase?
