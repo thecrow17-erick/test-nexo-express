@@ -10,8 +10,15 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, IConfiguration configuration)
     {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "No se encontró la cadena de conexión 'ConnectionStrings:Default' en appsettings.json.");
+        }
+
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("Default")));
+            options.UseSqlServer(connectionString));
 
         return services;
     }
